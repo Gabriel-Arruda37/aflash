@@ -1,30 +1,62 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+// ...existing code...
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:setstate_todo/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('adds a todo item', (WidgetTester tester) async {
+    await tester.pumpWidget(const SetStateTodoApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // abrir diálogo
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // digitar título e adicionar
+    await tester.enterText(find.byType(TextField), 'Comprar leite');
+    await tester.tap(find.text('Adicionar'));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Comprar leite'), findsOneWidget);
+  });
+
+  testWidgets('toggles todo done checkbox', (WidgetTester tester) async {
+    await tester.pumpWidget(const SetStateTodoApp());
+
+    // adicionar item
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Tarefa de teste');
+    await tester.tap(find.text('Adicionar'));
+    await tester.pumpAndSettle();
+
+    final checkboxFinder = find.byType(Checkbox).first;
+    Checkbox checkbox = tester.widget<Checkbox>(checkboxFinder);
+    expect(checkbox.value, isFalse);
+
+    await tester.tap(checkboxFinder);
+    await tester.pumpAndSettle();
+
+    checkbox = tester.widget<Checkbox>(checkboxFinder);
+    expect(checkbox.value, isTrue);
+  });
+
+  testWidgets('removes todo by swipe (dismissible)', (WidgetTester tester) async {
+    await tester.pumpWidget(const SetStateTodoApp());
+
+    // adicionar item
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Remover essa tarefa');
+    await tester.tap(find.text('Adicionar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remover essa tarefa'), findsOneWidget);
+
+    // arrastar para esquerda para remover
+    await tester.drag(find.text('Remover essa tarefa'), const Offset(-500.0, 0.0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remover essa tarefa'), findsNothing);
   });
 }
+// ...existing code...
